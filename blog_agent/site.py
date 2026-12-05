@@ -405,6 +405,7 @@ class StaticSiteBuilder:
       self._write_global_government_pages(posts)
       self._write_category_pages(index_posts)
       self._write_static_pages()
+      self._write_bid_plan()
 
       # self._write_dashboard(posts)  # 관리자 전용 — 일반 사용자에게 노출하지 않음
       self._write_feed(index_posts)
@@ -853,6 +854,12 @@ class StaticSiteBuilder:
             (post.title, f"./{post.slug}.html"),
         ]
         breadcrumb_html = self._breadcrumb_html(breadcrumb_items)
+        bid_plan = ""
+        if 'class="bid-card-grid"' in semantic_body_html:
+            bid_plan = (
+                '<p><a class="bid-plan-link" href="./bid-plan.html">입찰 준비 타임라인 열기 →</a></p>'
+                '<script src="./bid-plan.js" defer></script>'
+            )
         content = f"""
         <article class="post">
           {breadcrumb_html}
@@ -866,6 +873,7 @@ class StaticSiteBuilder:
             </div>
             <div class="tags">{self._tag_html(post.tags)}</div>
           </header>
+          {bid_plan}
           <div class="content">{semantic_body_html}</div>
           {product_link_html}
           {reader_context_html}
@@ -1832,7 +1840,7 @@ class StaticSiteBuilder:
         return (
             '<section class="home-notices" aria-labelledby="home-notices-title">'
             '<div class="home-notices-heading"><h2 id="home-notices-title">오늘의 주요 입찰·공고</h2>'
-            '<span>공식 자료 기반</span></div>'
+            '<a class="bid-plan-link" href="./bid-plan.html">입찰 준비 타임라인 →</a></div>'
             f'<div class="home-notice-grid">{cards}</div></section>'
         )
 
@@ -3123,6 +3131,18 @@ class StaticSiteBuilder:
                     structured_data=[self._breadcrumb_schema(breadcrumb_items)],
                 )
 
+    def _write_bid_plan(self) -> None:
+        templates = Path(__file__).with_name("templates")
+        self._write_html(
+            "bid-plan.html",
+            "입찰 준비 타임라인",
+            (templates / "bid-plan.html").read_text(encoding="utf-8"),
+            page_url=self._page_url("bid-plan.html"),
+            description="나라장터 공고 마감부터 서류 준비와 제출 일정을 역산하세요.",
+            monetize=False,
+        )
+        shutil.copyfile(templates / "bid-plan.js", self.public_dir / "bid-plan.js")
+
     def _write_static_pages(self) -> None:
         pages = {
             "about.html": {
@@ -3273,7 +3293,7 @@ class StaticSiteBuilder:
 
         static_entries: list[str] = []
         static_entries.append(_entry(self._page_url("index.html"), now, "daily", "1.0"))
-        for filename in ("about.html", "editorial-policy.html", "privacy.html", "contact.html"):
+        for filename in ("about.html", "editorial-policy.html", "privacy.html", "contact.html", "bid-plan.html"):
             static_entries.append(_entry(self._page_url(filename), now, "monthly", "0.6"))
         if not self.adsense_review_mode:
             government_alternates = {lang: self._page_url(copy["filename"]) for lang, copy in GOVERNMENT_GLOBAL_PAGES.items()}
@@ -4136,6 +4156,8 @@ a.tag:hover { background: var(--accent); color: #fff; border-color: var(--accent
 .home-notices-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
 .home-notices-heading h2 { margin: 0; font-size: 1rem; }
 .home-notices-heading span { color: var(--muted); font-size: .74rem; }
+.bid-plan-link { display: inline-flex; align-items: center; min-height: 44px; color: var(--accent); font-size: .87rem; font-weight: 750; }
+.bid-card > .bid-plan-link { margin: 0 16px; }
 .home-notice-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
 .home-notice-card { display: flex; flex-direction: column; gap: 5px; min-width: 0; padding: 12px 14px; border: 1px solid var(--line); border-radius: 9px; background: var(--paper); color: var(--ink); }
 .home-notice-card:hover { text-decoration: none; border-color: var(--accent); }
