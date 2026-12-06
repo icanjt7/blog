@@ -1824,12 +1824,12 @@ class StaticSiteBuilder:
     def _home_notice_strip_html(self, posts: list[Post], limit: int = 4) -> str:
         notice_markers = {"나라장터", "입찰공고", "공공조달", "보도자료", "공고"}
         notices = [post for post in posts if notice_markers & set(post.tags)][:limit]
-        if not notices:
-            return (
-                '<section class="home-notices" aria-label="공공 공고 안내">'
-                '<div><strong>오늘의 공공 공고</strong>'
-                '<span>새 입찰·지원 공고가 수집되면 이 자리에 요약됩니다.</span></div></section>'
-            )
+        actions = (
+            '<div class="home-notice-actions">'
+            '<a class="bid-plan-link" href="./bid-plan.html">입찰 준비 타임라인 →</a>'
+            '<a class="bid-plan-link" href="./bid-plan-guide.html">타임라인 사용 안내 →</a>'
+            '</div>'
+        )
         cards = "".join(
             f'<a class="home-notice-card" href="./{html.escape(post.slug)}.html">'
             f'<span>{html.escape(post.category)} · {post.date:%m.%d}</span>'
@@ -1840,8 +1840,10 @@ class StaticSiteBuilder:
         return (
             '<section class="home-notices" aria-labelledby="home-notices-title">'
             '<div class="home-notices-heading"><h2 id="home-notices-title">오늘의 주요 입찰·공고</h2>'
-            '<a class="bid-plan-link" href="./bid-plan.html">입찰 준비 타임라인 →</a></div>'
-            f'<div class="home-notice-grid">{cards}</div></section>'
+            f'{actions}</div>'
+            + (f'<div class="home-notice-grid">{cards}</div>' if cards else
+               '<p>새 입찰·지원 공고가 수집되면 이 자리에 요약됩니다.</p>')
+            + '</section>'
         )
 
     def _recommended_post_pool(
@@ -3133,14 +3135,19 @@ class StaticSiteBuilder:
 
     def _write_bid_plan(self) -> None:
         templates = Path(__file__).with_name("templates")
-        self._write_html(
-            "bid-plan.html",
-            "입찰 준비 타임라인",
-            (templates / "bid-plan.html").read_text(encoding="utf-8"),
-            page_url=self._page_url("bid-plan.html"),
-            description="나라장터 공고 마감부터 서류 준비와 제출 일정을 역산하세요.",
-            monetize=False,
+        pages = (
+            ("bid-plan.html", "입찰 준비 타임라인", "나라장터 공고 마감부터 서류 준비와 제출 일정을 역산하세요."),
+            ("bid-plan-guide.html", "입찰 준비 타임라인 사용 안내", "공고를 불러와 준비 시간을 입력하고 결과를 읽는 방법을 예시로 안내합니다."),
         )
+        for filename, title, description in pages:
+            self._write_html(
+                filename,
+                title,
+                (templates / filename).read_text(encoding="utf-8"),
+                page_url=self._page_url(filename),
+                description=description,
+                monetize=False,
+            )
         shutil.copyfile(templates / "bid-plan.js", self.public_dir / "bid-plan.js")
 
     def _write_static_pages(self) -> None:
@@ -3293,7 +3300,10 @@ class StaticSiteBuilder:
 
         static_entries: list[str] = []
         static_entries.append(_entry(self._page_url("index.html"), now, "daily", "1.0"))
-        for filename in ("about.html", "editorial-policy.html", "privacy.html", "contact.html", "bid-plan.html"):
+        for filename in (
+            "about.html", "editorial-policy.html", "privacy.html", "contact.html",
+            "bid-plan.html", "bid-plan-guide.html",
+        ):
             static_entries.append(_entry(self._page_url(filename), now, "monthly", "0.6"))
         if not self.adsense_review_mode:
             government_alternates = {lang: self._page_url(copy["filename"]) for lang, copy in GOVERNMENT_GLOBAL_PAGES.items()}
@@ -4153,9 +4163,9 @@ a.tag:hover { background: var(--accent); color: #fff; border-color: var(--accent
   .recommended-card, .recommended-skeleton { scroll-snap-align: start; }
 }
 .home-notices { padding: 14px 0 16px; border-bottom: 1px solid var(--line); }
-.home-notices-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
+.home-notices-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; column-gap: 12px; margin-bottom: 10px; }
 .home-notices-heading h2 { margin: 0; font-size: 1rem; }
-.home-notices-heading span { color: var(--muted); font-size: .74rem; }
+.home-notice-actions { display: flex; flex-wrap: wrap; column-gap: 16px; }
 .bid-plan-link { display: inline-flex; align-items: center; min-height: 44px; color: var(--accent); font-size: .87rem; font-weight: 750; }
 .bid-card > .bid-plan-link { margin: 0 16px; }
 .home-notice-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
