@@ -11,7 +11,7 @@ tags:
   - "사법"
 author: "미 법무부"
 quality_score: 96.0
-cover_image: "https://images.unsplash.com/photo-1772588627373-729b0f47e5bb?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w5NjUzMTl8MHwxfHNlYXJjaHwxMHx8ZmluYW5jZSUyMHBvbGljeSUyMGRvY3VtZW50c3xlbnwxfDB8fHwxNzk4MDkxOTMzfDA&ixlib=rb-4.1.0&q=80&w=1080"
+cover_image: "https://images.unsplash.com/photo-1772588627373-729b0f47e5bb?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w5NjUzMTl8MHwxfHNlYXJjaHwxMHx8ZmluYW5jZSUyMHBvbGljeSUyMGRvY3VtZW50c3xlbnwxfDB8fHwxNzk4MTg0NDc4fDA&ixlib=rb-4.1.0&q=80&w=1080"
 ---
 
 미 법무부가(U.S. Department of Justice) 2026-12-23 공개한 'Portland Repeat Offender Sentenced to Seven Years in Federal Prison for Armed Fentanyl Trafficking' 발표를 바탕으로, 확인 가능한 사실을 중심으로 정리했습니다.
